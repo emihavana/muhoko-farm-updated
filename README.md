@@ -78,3 +78,54 @@ Muhoko Dairy Farm is a responsive farm-management application for tracking herd 
 - Layouts adapt to smaller screens, with less-used table columns and some herd actions reduced on mobile.
 - Forms use in-page dialogs with validation feedback and confirmation prompts for destructive or lifecycle actions.
 - Account menu includes profile, password, and appearance settings.
+
+## Moving data from an existing farm database
+
+The `app:import-legacy` command copies records from the configured `legacy` MySQL connection into the application's default database. It preserves record IDs for the imported farm data, so animal-to-sire and other relationships continue to work. The old database is read-only to this command; all writes go to the target database.
+
+### Before importing
+
+1. Back up both databases and test the process on a staging copy first.
+2. Create a new, empty target database and deploy the application there. Do not point `DB_*` at the legacy database.
+3. Configure the target and legacy database connections in the deployment environment. Use a read-only account for the legacy database, and allow connections from the new application's host if the legacy database is hosted elsewhere:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=NEW_DATABASE_HOST
+   DB_PORT=3306
+   DB_DATABASE=new-muhoko
+   DB_USERNAME=NEW_DATABASE_USER
+   DB_PASSWORD=NEW_DATABASE_PASSWORD
+
+   LEGACY_DB_HOST=OLD_DATABASE_HOST
+   LEGACY_DB_PORT=3306
+   LEGACY_DB_DATABASE=muhoko
+   LEGACY_DB_USERNAME=LEGACY_READ_ONLY_USER
+   LEGACY_DB_PASSWORD=LEGACY_READ_ONLY_PASSWORD
+   ```
+
+4. Review the legacy table and column mappings in [ImportLegacy.php](app/Console/Commands/ImportLegacy.php). The command expects the legacy schema it maps; adjust and test the mapping if your old database differs.
+5. Review [AdminUserSeeder.php](database/seeders/AdminUserSeeder.php) before seeding. It currently contains a development password; replace it with a secure production value before creating the destination admin account.
+
+### Import and cut over
+
+Pause writes to the old application immediately before the final import. The importer is a one-time copy, not a live sync, so changes made to the old database after the import will not appear in the new one.
+
+Run these commands from the deployed application. `migrate` and `db:seed` affect the default target database; `app:import-legacy` reads from the separate legacy connection:
+
+```sh
+php artisan config:clear
+php artisan migrate --force
+php artisan db:seed --class=AdminUserSeeder --force
+php artisan app:import-legacy
+```
+
+Afterward, compare source and target record counts, check the importer’s orphan-record warning, and verify animals, sires, milk, health, lactation, and finance data in the application. Imported transactions are assigned to the destination admin account; user accounts themselves are not copied.
+
+The importer copies animal-picture database records and their file paths, but not the image files. Copy the corresponding files from the old application's public storage to the new application's `storage/app/public` location, preserving their paths, then run:
+
+```sh
+php artisan storage:link
+```
+
+Keep the old database backed up and unchanged until the new application has been verified. Do not run `app:import-legacy` a second time on the same target: it is not safe to rerun and may fail on duplicate IDs. Do not use `migrate:fresh` on a target containing imported data.
