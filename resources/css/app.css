@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body,
+html {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    :root {
+        --background: 210 16.7% 97.6%;
+        --foreground: 210 11.1% 14.5%;
+        --card: 0 0% 100%;
+        --card-foreground: 210 11.1% 14.5%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 210 11.1% 14.5%;
+        --primary: 215.7 98.2% 52.2%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 210 7.8% 45.7%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 210 16.7% 97.6%;
+        --muted-foreground: 210 7.8% 45.7%;
+        --accent: 210 16.7% 97.6%;
+        --accent-foreground: 210 11.1% 14.5%;
+        --destructive: 354.6 70.7% 53.5%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 210 16.7% 97.6%;
+        --input: 210 7.8% 45.7%;
+        --ring: 215.7 98.2% 52.2%;
+        --chart-1: 215.7 98.2% 52.2%;
+        --chart-2: 152.7 68.8% 31.4%;
+        --chart-3: 45.1 100% 50.2%;
+        --chart-4: 189.4 88.7% 49.6%;
+        --chart-5: 26.9 98.4% 53.5%;
+        --radius: 0.5rem;
+        --sidebar-background: 210 11.1% 14.5%;
+        --sidebar-foreground: 0 0% 100%;
+        --sidebar-primary: 215.7 98.2% 52.2%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 215.7 98.2% 52.2%;
+        --sidebar-accent-foreground: 0 0% 100%;
+        --sidebar-border: 210 7.8% 45.7%;
+        --sidebar-ring: 215.7 98.2% 52.2%;
+    }
+
+    .dark {
+        --background: 210 16.7% 97.6%;
+        --foreground: 210 11.1% 14.5%;
+        --card: 0 0% 100%;
+        --card-foreground: 210 11.1% 14.5%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 210 11.1% 14.5%;
+        --primary: 215.7 98.2% 52.2%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 210 7.8% 45.7%;
+        --secondary-foreground: 0 0% 100%;
+        --muted: 210 16.7% 97.6%;
+        --muted-foreground: 210 7.8% 45.7%;
+        --accent: 210 16.7% 97.6%;
+        --accent-foreground: 210 11.1% 14.5%;
+        --destructive: 354.6 70.7% 53.5%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 210 16.7% 97.6%;
+        --input: 210 7.8% 45.7%;
+        --ring: 215.7 98.2% 52.2%;
+        --chart-1: 215.7 98.2% 52.2%;
+        --chart-2: 152.7 68.8% 31.4%;
+        --chart-3: 45.1 100% 50.2%;
+        --chart-4: 189.4 88.7% 49.6%;
+        --chart-5: 26.9 98.4% 53.5%;
+        --sidebar-background: 210 11.1% 14.5%;
+        --sidebar-foreground: 0 0% 100%;
+        --sidebar-primary: 215.7 98.2% 52.2%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 215.7 98.2% 52.2%;
+        --sidebar-accent-foreground: 0 0% 100%;
+        --sidebar-border: 210 7.8% 45.7%;
+        --sidebar-ring: 215.7 98.2% 52.2%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+
+    input,
+    select,
+    textarea {
+        color: #212529;
+    }
+}
+
+@layer components {
+    .farm-table thead {
+        background-color: #212529;
+        color: #ffffff;
+    }
+
+    .farm-table thead th {
+        color: #ffffff;
+    }
+
+    .farm-table th,
+    .farm-table td {
+        border-right: 1px solid rgb(108 117 125 / 20%);
+        border-bottom: 1px solid rgb(108 117 125 / 20%);
+    }
+
+    .farm-table th:last-child,
+    .farm-table td:last-child {
+        border-right: 0;
+    }
+}
