@@ -18,7 +18,7 @@ const props = withDefaults(
         maxWidth: 'max-w-lg',
         dirty: false,
         backdropClass: 'bg-black/50 backdrop-blur-sm',
-        mobileCentered: false,
+        mobileCentered: true,
     },
 );
 

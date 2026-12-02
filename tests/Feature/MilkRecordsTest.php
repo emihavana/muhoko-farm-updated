@@ -50,6 +50,39 @@ class MilkRecordsTest extends TestCase
         ]);
     }
 
+    public function test_second_production_entry_for_same_cow_and_date_updates_existing_record(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $today = Carbon::today()->toDateString();
+        $cow = Animal::create(['tag' => 'L-001', 'name' => 'Daisy', 'status' => 'Lactating']);
+
+        $payload = [
+            'animal_id' => $cow->id,
+            'record_date' => $today,
+            'litres' => 14.5,
+            'notes' => 'Initial entry',
+        ];
+
+        $this->post(route('milk-records.store'), $payload);
+        $record = MilkRecord::sole();
+
+        $this->from(route('milk-records.index', ['type' => 'production']))
+            ->post(route('milk-records.store'), [
+            ...$payload,
+            'litres' => 15.25,
+            'notes' => 'Corrected entry',
+        ])->assertSessionHas('success', 'Production record saved.');
+
+        $this->assertDatabaseCount('milk_records', 1);
+        $this->assertDatabaseHas('milk_records', [
+            'id' => $record->id,
+            'animal_id' => $cow->id,
+            'record_date' => $today,
+            'litres' => 15.25,
+            'notes' => 'Corrected entry',
+        ]);
+    }
+
     public function test_production_page_shows_metrics_records_and_chart_data(): void
     {
         $this->actingAs(User::factory()->create());

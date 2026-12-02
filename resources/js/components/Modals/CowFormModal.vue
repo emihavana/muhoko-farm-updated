@@ -39,10 +39,15 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ close: [] }>();
-const damOptions = computed(() => props.dams.map((dam) => ({ id: dam.id, label: dam.name ? `${dam.name} (${dam.tag})` : dam.tag })));
-const sireOptions = computed(() =>
-    props.sires.map((sire) => ({ id: sire.id, label: sire.bull_code ? `${sire.name} (${sire.bull_code})` : sire.name })),
+
+// One shared style for every field: border WIDTH + colour (border-slate-300 alone sets colour only)
+const field =
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 focus:outline-none';
+
+const damOptions = computed(() =>
+    props.dams.map((dam) => ({ id: dam.id, label: dam.name || dam.tag, sublabel: dam.name ? dam.tag : null })),
 );
+const sireOptions = computed(() => props.sires.map((sire) => ({ id: sire.id, label: sire.name, sublabel: sire.bull_code })));
 const form = useForm({
     tag: '',
     name: '',
@@ -100,86 +105,46 @@ function submit(): void {
         header-class="bg-farm-primary text-white"
         max-width="max-w-2xl"
         :dirty="form.isDirty"
+        mobile-centered
         @close="emit('close')"
     >
         <form class="space-y-4" @submit.prevent="submit">
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="cow-tag" class="mb-1 block text-sm font-medium text-slate-700">Tag</label>
-                    <input
-                        id="cow-tag"
-                        v-model="form.tag"
-                        data-autofocus
-                        required
-                        maxlength="50"
-                        class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                    />
+                    <input id="cow-tag" v-model="form.tag" data-autofocus required maxlength="50" :class="field" />
                     <p v-if="form.errors.tag" class="mt-1 text-sm text-red-600">{{ form.errors.tag }}</p>
                 </div>
                 <div>
                     <label for="cow-name" class="mb-1 block text-sm font-medium text-slate-700">Name</label>
-                    <input
-                        id="cow-name"
-                        v-model="form.name"
-                        required
-                        maxlength="100"
-                        class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                    />
+                    <input id="cow-name" v-model="form.name" required maxlength="100" :class="field" />
                     <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
                 </div>
                 <div>
                     <label for="cow-breed" class="mb-1 block text-sm font-medium text-slate-700">Breed</label>
-                    <input
-                        id="cow-breed"
-                        v-model="form.breed"
-                        required
-                        maxlength="50"
-                        class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                    />
+                    <input id="cow-breed" v-model="form.breed" required maxlength="50" :class="field" />
                     <p v-if="form.errors.breed" class="mt-1 text-sm text-red-600">{{ form.errors.breed }}</p>
                 </div>
                 <div>
                     <label for="cow-dob" class="mb-1 block text-sm font-medium text-slate-700">Date of Birth</label>
-                    <input
-                        id="cow-dob"
-                        v-model="form.dob"
-                        type="date"
-                        class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                    />
+                    <input id="cow-dob" v-model="form.dob" type="date" :class="field" />
                     <p v-if="form.errors.dob" class="mt-1 text-sm text-red-600">{{ form.errors.dob }}</p>
                 </div>
                 <div>
                     <label for="cow-status" class="mb-1 block text-sm font-medium text-slate-700">Status</label>
-                    <select
-                        id="cow-status"
-                        v-model="form.status"
-                        required
-                        class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                    >
+                    <select id="cow-status" v-model="form.status" required :class="field">
                         <option v-for="status in statuses" :key="status" :value="status">{{ status }}</option>
                     </select>
                     <p v-if="form.errors.status" class="mt-1 text-sm text-red-600">{{ form.errors.status }}</p>
                 </div>
                 <div>
                     <label for="cow-lactation" class="mb-1 block text-sm font-medium text-slate-700">Lactation Number</label>
-                    <input
-                        id="cow-lactation"
-                        v-model.number="form.lactation_number"
-                        type="number"
-                        min="0"
-                        required
-                        class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                    />
+                    <input id="cow-lactation" v-model.number="form.lactation_number" type="number" min="0" required :class="field" />
                     <p v-if="form.errors.lactation_number" class="mt-1 text-sm text-red-600">{{ form.errors.lactation_number }}</p>
                 </div>
                 <div v-if="form.status === 'Pregnant'" class="sm:col-span-2">
                     <label for="cow-calving-date" class="mb-1 block text-sm font-medium text-slate-700">Expected Calving Date</label>
-                    <input
-                        id="cow-calving-date"
-                        v-model="form.expected_calving_date"
-                        type="date"
-                        class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                    />
+                    <input id="cow-calving-date" v-model="form.expected_calving_date" type="date" :class="field" />
                     <p v-if="form.errors.expected_calving_date" class="mt-1 text-sm text-red-600">{{ form.errors.expected_calving_date }}</p>
                 </div>
                 <div>

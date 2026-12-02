@@ -4,10 +4,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { TransitionRoot } from '@headlessui/vue';
 import { Head, useForm } from '@inertiajs/vue3';
+import { LoaderCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
 
-import HeadingSmall from '@/components/HeadingSmall.vue';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { type BreadcrumbItem } from '@/types';
@@ -24,6 +23,10 @@ const breadcrumbItems: BreadcrumbItem[] = [
         href: '/settings/password',
     },
 ];
+
+// Same bordered field look as the modals
+const field =
+    'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/25 focus-visible:outline-none';
 
 const passwordInput = ref<HTMLInputElement>();
 const currentPasswordInput = ref<HTMLInputElement>();
@@ -59,56 +62,66 @@ const updatePassword = () => {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbItems">
-        <Head title="Profile settings" />
+        <Head title="Password settings" />
 
         <SettingsLayout>
-            <div class="space-y-6">
-                <HeadingSmall title="Update password" description="Ensure your account is using a long, random password to stay secure" />
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <header class="bg-farm-primary px-5 py-3 text-white">
+                    <h2 class="font-semibold">Update password</h2>
+                    <p class="text-sm text-white/85">Ensure your account is using a long, random password to stay secure</p>
+                </header>
 
-                <form @submit.prevent="updatePassword" class="space-y-6">
-                    <div class="grid gap-2">
-                        <Label for="current_password">Current Password</Label>
+                <form @submit.prevent="updatePassword" class="space-y-5 p-5">
+                    <div class="grid gap-1.5">
+                        <Label for="current_password" class="text-sm font-medium text-slate-700">Current password</Label>
                         <Input
                             id="current_password"
                             ref="currentPasswordInput"
                             v-model="form.current_password"
                             type="password"
-                            class="mt-1 block w-full"
                             autocomplete="current-password"
                             placeholder="Current password"
+                            :class="field"
                         />
                         <InputError :message="form.errors.current_password" />
                     </div>
 
-                    <div class="grid gap-2">
-                        <Label for="password">New password</Label>
+                    <div class="grid gap-1.5">
+                        <Label for="password" class="text-sm font-medium text-slate-700">New password</Label>
                         <Input
                             id="password"
                             ref="passwordInput"
                             v-model="form.password"
                             type="password"
-                            class="mt-1 block w-full"
                             autocomplete="new-password"
                             placeholder="New password"
+                            :class="field"
                         />
                         <InputError :message="form.errors.password" />
                     </div>
 
-                    <div class="grid gap-2">
-                        <Label for="password_confirmation">Confirm password</Label>
+                    <div class="grid gap-1.5">
+                        <Label for="password_confirmation" class="text-sm font-medium text-slate-700">Confirm password</Label>
                         <Input
                             id="password_confirmation"
                             v-model="form.password_confirmation"
                             type="password"
-                            class="mt-1 block w-full"
                             autocomplete="new-password"
                             placeholder="Confirm password"
+                            :class="field"
                         />
                         <InputError :message="form.errors.password_confirmation" />
                     </div>
 
-                    <div class="flex items-center gap-4">
-                        <Button :disabled="form.processing">Save password</Button>
+                    <div class="flex items-center gap-4 border-t border-slate-200 pt-4">
+                        <button
+                            type="submit"
+                            :disabled="form.processing"
+                            class="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-60"
+                        >
+                            <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" aria-hidden="true" />
+                            {{ form.processing ? 'Saving...' : 'Save password' }}
+                        </button>
 
                         <TransitionRoot
                             :show="form.recentlySuccessful"
@@ -117,11 +130,11 @@ const updatePassword = () => {
                             leave="transition ease-in-out"
                             leave-to="opacity-0"
                         >
-                            <p class="text-sm text-neutral-600">Saved</p>
+                            <p class="text-sm font-medium text-green-700">Saved</p>
                         </TransitionRoot>
                     </div>
                 </form>
-            </div>
+            </section>
         </SettingsLayout>
     </AppLayout>
 </template>

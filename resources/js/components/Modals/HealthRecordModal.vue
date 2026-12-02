@@ -13,7 +13,14 @@ interface Animal {
 
 const props = defineProps<{ show: boolean; animals: Animal[]; today: string }>();
 const emit = defineEmits<{ close: [] }>();
-const animalOptions = computed(() => props.animals.map((animal) => ({ id: animal.id, label: animal.name ? `${animal.tag} — ${animal.name}` : animal.tag })));
+
+// One shared style for every field: border WIDTH + colour (border-slate-300 alone sets colour only)
+const field =
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 focus:outline-none';
+
+const animalOptions = computed(() =>
+    props.animals.map((animal) => ({ id: animal.id, label: animal.name || animal.tag, sublabel: animal.name ? animal.tag : null })),
+);
 const form = useForm({
     visit_date: props.today,
     vet_name: '',
@@ -49,40 +56,23 @@ function submit(): void {
         title="Add Health & Breeding Record"
         header-class="bg-amber-500 text-slate-900"
         :dirty="form.isDirty"
+        mobile-centered
         @close="emit('close')"
     >
         <form class="space-y-4" @submit.prevent="submit">
             <div>
                 <label for="health-visit-date" class="mb-1 block text-sm font-medium text-slate-700">Visit Date</label>
-                <input
-                    id="health-visit-date"
-                    v-model="form.visit_date"
-                    data-autofocus
-                    type="date"
-                    required
-                    class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                />
+                <input id="health-visit-date" v-model="form.visit_date" data-autofocus type="date" required :class="field" />
                 <p v-if="form.errors.visit_date" class="mt-1 text-sm text-red-600">{{ form.errors.visit_date }}</p>
             </div>
             <div>
                 <label for="health-vet" class="mb-1 block text-sm font-medium text-slate-700">Veterinarian</label>
-                <input
-                    id="health-vet"
-                    v-model="form.vet_name"
-                    required
-                    maxlength="255"
-                    class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                />
+                <input id="health-vet" v-model="form.vet_name" required maxlength="255" :class="field" />
                 <p v-if="form.errors.vet_name" class="mt-1 text-sm text-red-600">{{ form.errors.vet_name }}</p>
             </div>
             <div>
                 <label for="health-reason" class="mb-1 block text-sm font-medium text-slate-700">Reason</label>
-                <select
-                    id="health-reason"
-                    v-model="form.reason"
-                    required
-                    class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
-                >
+                <select id="health-reason" v-model="form.reason" required :class="field">
                     <option>Vaccination</option>
                     <option>Sickness</option>
                     <option>Checkup</option>
@@ -103,12 +93,14 @@ function submit(): void {
             </div>
             <div>
                 <label for="health-notes" class="mb-1 block text-sm font-medium text-slate-700">Notes</label>
-                <textarea id="health-notes" v-model="form.notes" rows="3" class="w-full rounded-lg border-slate-300 text-sm"></textarea>
+                <textarea id="health-notes" v-model="form.notes" rows="3" :class="field"></textarea>
                 <p v-if="form.errors.notes" class="mt-1 text-sm text-red-600">{{ form.errors.notes }}</p>
             </div>
         </form>
         <template #footer="{ requestClose }">
-            <button type="button" class="rounded-lg bg-slate-200 px-4 py-2 text-sm hover:bg-slate-300" @click="requestClose">Cancel</button>
+            <button type="button" class="rounded-lg bg-slate-200 px-4 py-2 text-sm text-slate-800 hover:bg-slate-300" @click="requestClose">
+                Cancel
+            </button>
             <button
                 type="button"
                 :disabled="form.processing"

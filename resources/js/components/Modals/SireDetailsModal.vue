@@ -13,8 +13,8 @@ const emit = defineEmits<{ close: [] }>();
 </script>
 
 <template>
-    <BaseModal :show="show" title="Sire Details" header-class="bg-farm-primary text-white" @close="emit('close')">
-        <dl v-if="sire" class="divide-y divide-slate-200 text-sm">
+    <BaseModal :show="show" title="Sire Details" header-class="bg-farm-primary text-white" mobile-centered @close="emit('close')">
+        <dl v-if="sire" class="divide-y divide-slate-200 rounded-lg border border-slate-300 bg-white px-4 text-sm">
             <div class="grid grid-cols-3 gap-3 py-3">
                 <dt class="font-medium text-slate-500">Name</dt>
                 <dd class="col-span-2 text-slate-900">{{ sire.name || '—' }}</dd>

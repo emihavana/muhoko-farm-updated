@@ -16,9 +16,20 @@ class MilkRecordController extends Controller
 {
     public function store(StoreMilkRecordRequest $request): RedirectResponse
     {
-        MilkRecord::create($request->validated());
+        $record = $request->validated();
 
-        return back()->with('success', 'Production record added.');
+        MilkRecord::updateOrCreate(
+            [
+                'animal_id' => $record['animal_id'],
+                'record_date' => $record['record_date'],
+            ],
+            [
+                'litres' => $record['litres'],
+                'notes' => $record['notes'] ?? null,
+            ],
+        );
+
+        return back()->with('success', 'Production record saved.');
     }
 
     public function destroy(MilkRecord $milkRecord): RedirectResponse
