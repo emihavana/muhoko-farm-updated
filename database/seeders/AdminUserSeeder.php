@@ -12,9 +12,9 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         User::firstOrCreate(
-            ['email' => 'admin@farm.local'],
+            ['email' => 'emilliogatende@gmail.com'],
             [
-                'name'     => 'Admin',
+                'name'     => 'Emillio',
                 'password' => Hash::make('emillio'),   // change before production
             ]
         );
