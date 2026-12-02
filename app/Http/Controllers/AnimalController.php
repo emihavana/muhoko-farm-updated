@@ -170,13 +170,13 @@ class AnimalController extends Controller
             'parentOptions' => $this->parentOptions($animal),
             'today' => $today->toDateString(),
             'pictures' => $pictures->map(fn (AnimalPicture $picture) => [
-                'id' => $picture->id,
-                'name' => $picture->name,
-                'url' => $pictureDisk->exists($picture->path)
-                    ? route('animals.pictures.show', [$animal->id, $picture->id])
-                    : null,
-                'isPrimary' => $picture->is_primary,
-            ]),
+            'id' => $picture->id,
+            'name' => $picture->name,
+            'url' => str_starts_with($picture->path, 'uploads/') 
+                ? '/' . $picture->path 
+                : '/storage/' . $picture->path,
+            'isPrimary' => $picture->is_primary,
+        ]),
             'lactations' => $lactationRows,
             'activeLactationExists' => $currentLactation !== null,
             'currentLactation' => [

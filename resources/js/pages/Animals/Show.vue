@@ -309,7 +309,7 @@ function printProfile(): void {
                 <div v-if="pictures.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                     <figure v-for="picture in pictures" :key="picture.id" class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                         <button type="button" class="relative block w-full" :aria-label="`View ${picture.name}`" @click="lightboxPicture = picture">
-                            <img v-if="picture.url" :src="picture.url" :alt="picture.name" class="aspect-square w-full object-cover" />
+                          <img v-if="picture.url" :src="picture.url" :alt="picture.name" class="aspect-square w-full object-cover" />
                             <span v-else class="flex aspect-square items-center justify-center px-4 text-center text-sm text-slate-500">
                                 Image unavailable
                             </span>
