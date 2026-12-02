@@ -1,0 +1,1 @@
+@page{margin:12mm}@media print{body *{visibility:hidden!important}#animal-profile-print,#animal-profile-print *{visibility:visible!important}#animal-profile-print{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;max-width:none;padding:0!important}.animal-profile-print-hidden{display:none!important}}
