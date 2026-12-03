@@ -32,6 +32,7 @@ class AnimalController extends Controller
         $data = $animalListData->forRequest($request);
         $data['statuses'] = self::STATUSES;
         $data['parentOptions'] = $this->parentOptions();
+        $data['suggestedTag'] = $this->suggestedTag();
 
         return Inertia::render('Animals/Index', $data);
     }
@@ -424,6 +425,22 @@ class AnimalController extends Controller
             'dams' => $dams->orderBy('tag')->get(['id', 'tag', 'name']),
             'sires' => Sire::query()->orderBy('name')->orderBy('bull_code')->get(['id', 'name', 'bull_code']),
         ];
+    }
+
+    private function suggestedTag(): string
+    {
+        $lastAnimal = Animal::query()->orderByDesc('id')->first(['id', 'tag']);
+        if (! $lastAnimal) {
+            return 'M001';
+        }
+
+        if (preg_match('/^(.*?)(\d+)$/', $lastAnimal->tag, $matches) === 1) {
+            $nextNumber = (int) $matches[2] + 1;
+
+            return strtoupper($matches[1]).str_pad((string) $nextNumber, strlen($matches[2]), '0', STR_PAD_LEFT);
+        }
+
+        return sprintf('M%03d', $lastAnimal->id + 1);
     }
 
     private function lactationStartDate(Animal $animal, Carbon $fallback): Carbon

@@ -33,6 +33,7 @@ interface Sire {
 const props = defineProps<{
     show: boolean;
     cow: Cow | null;
+    suggestedTag: string;
     statuses: string[];
     dams: Parent[];
     sires: Sire[];
@@ -61,11 +62,11 @@ const form = useForm({
 });
 
 watch(
-    () => [props.show, props.cow] as const,
-    ([show, cow]) => {
+    () => [props.show, props.cow, props.suggestedTag] as const,
+    ([show, cow, suggestedTag]) => {
         if (!show) return;
         form.defaults({
-            tag: cow?.tag ?? '',
+            tag: cow?.tag ?? suggestedTag,
             name: cow?.name ?? '',
             breed: cow?.breed ?? '',
             dob: cow?.dob ?? '',

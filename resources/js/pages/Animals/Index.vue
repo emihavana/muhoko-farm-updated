@@ -41,6 +41,7 @@ interface HerdListData {
     tabs: { key: string; label: string }[];
     counts: Record<string, number>;
     statuses: string[];
+    suggestedTag: string;
     parentOptions: {
         dams: { id: number; tag: string; name: string | null }[];
         sires: { id: number; name: string; bull_code: string | null }[];
@@ -84,6 +85,7 @@ function openEditCow(cow: AnimalRow): void {
             <CowFormModal
                 :show="showCowModal"
                 :cow="editingCow"
+                :suggested-tag="suggestedTag"
                 :statuses="statuses"
                 :dams="parentOptions.dams"
                 :sires="parentOptions.sires"

@@ -39,6 +39,30 @@ class HerdListTest extends TestCase
             );
     }
 
+    public function test_new_cow_tag_suggestion_starts_at_M001_when_the_herd_is_empty(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('animals.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Animals/Index')
+                ->where('suggestedTag', 'M001')
+            );
+    }
+
+    public function test_new_cow_tag_suggestion_increments_the_tag_of_the_last_added_animal(): void
+    {
+        $this->actingAs(User::factory()->create());
+        Animal::create(['tag' => 'M020', 'status' => 'Calf']);
+        Animal::create(['tag' => 'm016', 'status' => 'Calf']);
+
+        $this->get(route('animals.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Animals/Index')
+                ->where('suggestedTag', 'M017')
+            );
+    }
+
     public function test_animal_create_edit_and_delete_actions_persist_changes(): void
     {
         $this->actingAs(User::factory()->create());
