@@ -551,7 +551,7 @@ function transactionTypeClass(type: TransactionRow['type']): string {
                         Download Excel-compatible CSV
                     </a>
                     <p class="text-xs text-slate-500 sm:col-span-3">
-                        The export includes transactions within the selected dates and category filter.
+                        The report includes a carried-forward balance and signed transaction amounts. Your category filter only changes which transactions are shown.
                     </p>
                 </div>
             </section>

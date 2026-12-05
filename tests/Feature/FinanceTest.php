@@ -107,6 +107,8 @@ class FinanceTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $sales = $this->category('Milk Sales', 'Sales');
+        $this->transaction($this->category('Owner Funding', 'Money In'), 'Money In', '2026-05-20', 100);
+        $this->transaction($this->category('Feed', 'Expense'), 'Expense', '2026-05-25', 25);
         $this->transaction($sales, 'Sales', '2026-06-07', 45, 'Milk delivery');
 
         $this->get(route('finance.export', [
@@ -115,7 +117,34 @@ class FinanceTest extends TestCase
             'category_id' => $sales->id,
         ]))
             ->assertDownload('farm-transactions-2026-06-01-to-2026-06-30.csv')
-            ->assertStreamedContent("﻿Date,Type,Category,Description,Units,\"Unit Cost (KSh)\",\"Amount (KSh)\"\n2026-06-07,Sales,\"Milk Sales\",\"Milk delivery\",,,45.00\n");
+            ->assertStreamedContent(
+                "﻿Date,Text,Description,Units,\"Unit Costs\",Amount,\"Running Balance\",\"P&L Category\"\n".
+                ",\"Cash Brought Forward\",,,,,75.00,\n".
+                "2026-06-07,\"Sales - Milk Sales\",\"Milk delivery\",,,-45.00,120.00,\"Milk Sales\"\n"
+            );
+    }
+
+    public function test_finance_export_replays_signed_transactions_into_running_balance(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->transaction($this->category('Owner Funding', 'Money In'), 'Money In', '2026-05-31', 100);
+        $sales = $this->category('Milk Sales', 'Sales');
+        $funding = $this->category('Grant', 'Money In');
+        $expense = $this->category('Feed', 'Expense');
+        $this->transaction($sales, 'Sales', '2026-06-01', 45, 'Milk sale');
+        $this->transaction($funding, 'Money In', '2026-06-02', 20, 'Grant received');
+        $this->transaction($expense, 'Expense', '2026-06-03', 10, 'Feed purchase');
+
+        $this->get(route('finance.export', [
+            'start_date' => '2026-06-01',
+            'end_date' => '2026-06-30',
+        ]))->assertStreamedContent(
+            "﻿Date,Text,Description,Units,\"Unit Costs\",Amount,\"Running Balance\",\"P&L Category\"\n".
+                ",\"Cash Brought Forward\",,,,,100.00,\n".
+                "2026-06-01,\"Sales - Milk Sales\",\"Milk sale\",,,-45.00,145.00,\"Milk Sales\"\n".
+                "2026-06-02,\"Money In - Grant\",\"Grant received\",,,-20.00,165.00,Grant\n".
+                "2026-06-03,\"Expense - Feed\",\"Feed purchase\",,,10.00,155.00,Feed\n"
+        );
     }
 
     public function test_finance_export_treats_user_text_as_plain_spreadsheet_content(): void
@@ -129,8 +158,9 @@ class FinanceTest extends TestCase
             'end_date' => '2026-06-30',
             'category_id' => $sales->id,
         ]))->assertStreamedContent(
-            "﻿Date,Type,Category,Description,Units,\"Unit Cost (KSh)\",\"Amount (KSh)\"\n".
-                "2026-06-07,Sales,\"Milk Sales\",\"'=HYPERLINK(\"\"https://example.test\"\",\"\"open\"\")\",,,45.00\n"
+            "﻿Date,Text,Description,Units,\"Unit Costs\",Amount,\"Running Balance\",\"P&L Category\"\n".
+                ",\"Cash Brought Forward\",,,,,0.00,\n".
+                "2026-06-07,\"Sales - Milk Sales\",\"'=HYPERLINK(\"\"https://example.test\"\",\"\"open\"\")\",,,-45.00,45.00,\"Milk Sales\"\n"
         );
     }
 

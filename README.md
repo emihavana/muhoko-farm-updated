@@ -49,7 +49,7 @@ Muhoko Dairy Farm is a responsive farm-management application for tracking herd 
 - **Transactions:** add money-in, sales, and expense transactions with category, date, description, units, unit cost, and amount.
 - Filter transaction history by date range and category, with current-month and last-30-days shortcuts.
 - Browse paginated transactions and delete records with confirmation.
-- Export the selected date range and category as an Excel-compatible CSV file.
+- Export the selected date range and category as an Excel-compatible CSV with a carried-forward balance, signed amounts, running balances, and P&L categories.
 
 ### Health and breeding
 

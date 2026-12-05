@@ -173,28 +173,61 @@ class FinanceController extends Controller
         $endDate = $filters['end_date'] ?? $today->copy()->endOfMonth()->toDateString();
         $categoryId = $filters['category_id'] ?? null;
         $transactions = Transaction::query()
-            ->whereBetween('date', [$startDate, $endDate])
-            ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
+            ->where('date', '<=', $endDate)
+            ->with('category:id,pnl_category')
             ->orderBy('date')
             ->orderBy('id')
-            ->get(['date', 'type', 'category_name', 'description', 'units', 'unit_cost', 'amount']);
+            ->get(['id', 'date', 'type', 'category_id', 'category_name', 'description', 'units', 'unit_cost', 'amount']);
+        $balanceInCents = 0;
+        $openingBalanceInCents = 0;
+        $reportRows = [];
+
+        foreach ($transactions as $transaction) {
+            $date = $transaction->date->toDateString();
+            $amountInCents = (int) round((float) $transaction->amount * 100);
+            $signedAmountInCents = $transaction->type === 'Expense' ? $amountInCents : -$amountInCents;
+            $balanceInCents -= $signedAmountInCents;
+
+            if ($date < $startDate) {
+                $openingBalanceInCents = $balanceInCents;
+                continue;
+            }
+
+            if ($categoryId !== null && (int) $transaction->category_id !== (int) $categoryId) {
+                continue;
+            }
+
+            $reportRows[] = [
+                $date,
+                $this->spreadsheetSafe($transaction->type.' - '.$transaction->category_name),
+                $this->spreadsheetSafe($transaction->description),
+                $transaction->units,
+                $transaction->unit_cost,
+                number_format($signedAmountInCents / 100, 2, '.', ''),
+                number_format($balanceInCents / 100, 2, '.', ''),
+                $this->spreadsheetSafe($transaction->category?->pnl_category),
+            ];
+        }
+
         $filename = "farm-transactions-{$startDate}-to-{$endDate}.csv";
 
-        return response()->streamDownload(function () use ($transactions) {
+        return response()->streamDownload(function () use ($openingBalanceInCents, $reportRows) {
             $output = fopen('php://output', 'w');
             fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, ['Date', 'Type', 'Category', 'Description', 'Units', 'Unit Cost (KSh)', 'Amount (KSh)']);
+            fputcsv($output, ['Date', 'Text', 'Description', 'Units', 'Unit Costs', 'Amount', 'Running Balance', 'P&L Category']);
+            fputcsv($output, [
+                '',
+                'Cash Brought Forward',
+                '',
+                '',
+                '',
+                '',
+                number_format($openingBalanceInCents / 100, 2, '.', ''),
+                '',
+            ]);
 
-            foreach ($transactions as $transaction) {
-                fputcsv($output, [
-                    $transaction->date->toDateString(),
-                    $transaction->type,
-                    $this->spreadsheetSafe($transaction->category_name),
-                    $this->spreadsheetSafe($transaction->description),
-                    $transaction->units,
-                    $transaction->unit_cost,
-                    $transaction->amount,
-                ]);
+            foreach ($reportRows as $row) {
+                fputcsv($output, $row);
             }
 
             fclose($output);
