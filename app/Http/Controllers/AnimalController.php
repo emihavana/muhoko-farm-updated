@@ -56,7 +56,6 @@ class AnimalController extends Controller
             ->orderByDesc('is_primary')
             ->orderBy('id')
             ->get();
-        $pictureDisk = Storage::disk('public');
         $lactations = $animal->lactations()
             ->orderByDesc('lactation_number')
             ->orderByDesc('start_date')
@@ -110,9 +109,27 @@ class AnimalController extends Controller
             ]);
         }
 
+        // Full current-lactation daily production (start -> today, ascending) — for the graph.
         $milkProduction = [];
         if ($animal->status === 'Lactating') {
             $milkProduction = MilkRecord::query()
+                ->where('animal_id', $animal->id)
+                ->whereDate('record_date', '>=', $lactationStart)
+                ->whereDate('record_date', '<=', $today)
+                ->selectRaw('record_date, SUM(litres) as litres')
+                ->groupBy('record_date')
+                ->orderBy('record_date')
+                ->get()
+                ->map(fn (MilkRecord $record) => [
+                    'date' => $record->record_date->format('M j, Y'),
+                    'litres' => (float) $record->litres,
+                ]);
+        }
+
+        // Last 30 days of daily production (newest first) — for the bottom list.
+        $milkProductionRecent = [];
+        if ($animal->status === 'Lactating') {
+            $milkProductionRecent = MilkRecord::query()
                 ->where('animal_id', $animal->id)
                 ->whereDate('record_date', '>=', $today->copy()->subDays(29))
                 ->whereDate('record_date', '<=', $today)
@@ -171,13 +188,13 @@ class AnimalController extends Controller
             'parentOptions' => $this->parentOptions($animal),
             'today' => $today->toDateString(),
             'pictures' => $pictures->map(fn (AnimalPicture $picture) => [
-            'id' => $picture->id,
-            'name' => $picture->name,
-            'url' => str_starts_with($picture->path, 'uploads/') 
-                ? '/' . $picture->path 
-                : '/storage/' . $picture->path,
-            'isPrimary' => $picture->is_primary,
-        ]),
+                'id' => $picture->id,
+                'name' => $picture->name,
+                'url' => str_starts_with($picture->path, 'uploads/')
+                    ? '/'.$picture->path
+                    : '/storage/'.$picture->path,
+                'isPrimary' => $picture->is_primary,
+            ]),
             'lactations' => $lactationRows,
             'activeLactationExists' => $currentLactation !== null,
             'currentLactation' => [
@@ -203,7 +220,12 @@ class AnimalController extends Controller
                 'status' => $child->status,
                 'dob' => $child->dob?->format('M j, Y'),
             ]),
-            'milkProduction' => $milkProduction,
+            'milkProduction' => $milkProduction,                // full lactation, ascending — for the graph
+            'milkProductionRecent' => $milkProductionRecent,    // last 30 days, descending — for the bottom list
+            'lactationStart' => $lactationStart->format('M j, Y'),
+            'lactationDay' => $currentDaysRecorded > 0
+                ? (int) $lactationStart->diffInDays($today) + 1
+                : 0,
         ]);
     }
 
