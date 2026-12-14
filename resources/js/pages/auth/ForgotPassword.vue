@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Head, useForm } from '@inertiajs/vue3';
-import { LoaderCircle, LockKeyhole, Mail } from 'lucide-vue-next';
+import { LoaderCircle, Mail } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 
 defineProps<{
@@ -44,8 +45,8 @@ const submit = () => {
                 <div class="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-white/10"></div>
                 <div class="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-white/10"></div>
 
-                <div class="relative mx-auto mb-3 grid h-16 w-16 place-items-center rounded-full bg-white/20 shadow-inner ring-4 ring-white/25 backdrop-blur-sm">
-                    <LockKeyhole class="h-7 w-7 text-white" aria-hidden="true" />
+                <div class="relative mx-auto mb-3 grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-white shadow-inner ring-4 ring-white/25">
+                    <AppLogoIcon class="h-full w-full scale-[1.3]" />
                 </div>
                 <h1 class="relative text-2xl font-bold tracking-wide">FORGOT PASSWORD</h1>
                 <p class="relative mt-1 text-sm text-white/85">Enter your email to receive a password reset link</p>
