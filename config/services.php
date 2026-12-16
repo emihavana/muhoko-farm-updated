@@ -39,5 +39,9 @@ return [
     'key'     => env('WHATSAPP_API_KEY'),
     'numbers' => explode(',', env('FARM_NOTICE_NUMBERS', '')),
 ],
+'gemini' => [
+    'key'   => env('GEMINI_API_KEY'),
+    'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+],
 
 ];

@@ -10,9 +10,105 @@ use App\Http\Controllers\MilkSaleController;
 use App\Http\Controllers\ReportsAnalyticsController;
 use App\Http\Controllers\SireController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Http;
 
 Route::redirect('/', '/login')->name('home');
+Route::get('/ai-test', function () {
+    $model = config('services.gemini.model');
 
+    $response = Http::withHeaders([
+        'x-goog-api-key' => config('services.gemini.key'),
+    ])
+    ->timeout(60)
+    ->retry(3, 2000, function ($exception, $request) {
+        // retry only on overload or rate limit errors
+        $status = method_exists($exception, 'response') ? $exception->response?->status() : null;
+        return in_array($status, [429, 500, 503]);
+    }, throw: false)
+    ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
+        'contents' => [[
+            'parts' => [['text' => 'write me  a short poem about a cow named Bessie']],
+        ]],
+    ]);
+    if ($response->failed()) {
+        return response()->json([
+            'status' => $response->status(),
+            'error'  => $response->json(),
+        ], 500);
+    }
+
+    return $response->json('candidates.0.content.parts.0.text');
+});
+Route::get('/ai-image-test', function () {
+    $model = config('services.gemini.model');
+    $path  = storage_path('app/test-page.jpg');
+
+    if (!file_exists($path)) {
+        return 'Put a photo at storage/app/test-page.jpg first';
+    }
+
+    $response = Http::withHeaders([
+            'x-goog-api-key' => config('services.gemini.key'),
+        ])
+        ->timeout(90)
+        ->retry(3, 2000, throw: false)
+        ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
+            'contents' => [[
+                'parts' => [
+                    ['text' => 'Read this handwritten page. Return only JSON: an array of objects with keys cow_tag, event, date. Use null for anything you cannot read.'],
+                    ['inline_data' => [
+                        'mime_type' => 'image/jpeg',
+                        'data'      => base64_encode(file_get_contents($path)),
+                    ]],
+                ],
+            ]],
+            'generationConfig' => ['responseMimeType' => 'application/json'],
+        ]);
+
+    if ($response->failed()) {
+        return response()->json(['status' => $response->status(), 'error' => $response->json()], 500);
+    }
+
+    return response($response->json('candidates.0.content.parts.0.text'))
+        ->header('Content-Type', 'application/json');
+});
+
+use Illuminate\Http\Request;
+
+
+Route::view('/scan', 'scan');
+
+Route::post('/scan', function (Request $request) {
+    $request->validate(['image' => 'required|image|max:10240']);
+
+    $file  = $request->file('image');
+    $model = config('services.gemini.model');
+
+    $response = Http::withHeaders([
+            'x-goog-api-key' => config('services.gemini.key'),
+        ])
+        ->timeout(90)
+        ->retry(3, 2000, throw: false)
+        ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
+            'contents' => [[
+                'parts' => [
+                    ['text' => 'Read this handwritten page. Return only JSON: an array of objects with keys cow_tag, event, date. Use null for anything you cannot read.'],
+                    ['inline_data' => [
+                        'mime_type' => $file->getMimeType(),
+                        'data'      => base64_encode(file_get_contents($file->getRealPath())),
+                    ]],
+                ],
+            ]],
+            'generationConfig' => ['responseMimeType' => 'application/json'],
+        ]);
+
+    if ($response->failed()) {
+        return response()->json(['error' => 'AI is busy or failed, try again', 'status' => $response->status()], 500);
+    }
+
+    return response($response->json('candidates.0.content.parts.0.text'))
+        ->header('Content-Type', 'application/json');
+});
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/lactation-performance', [LactationPerformanceController::class, 'index'])->name('lactation-performance.index');
