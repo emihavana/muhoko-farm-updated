@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-   Schedule::command('farm:daily-summary')->dailyAt('19:00');
+   Schedule::command('farm:daily-summary')->dailyAt('5:40')->timezone('Africa/Nairobi');
  
