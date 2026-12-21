@@ -58,7 +58,8 @@ const props = defineProps<{
         summary: {
             totalIncome: number;
             totalExpenses: number;
-            netProfit: number;
+            runningBalance: number;
+            broughtForward: number;
             ownerFunding: number;
             farmSales: number;
         };
@@ -82,11 +83,16 @@ const chartHeight = chartBottom - chartTop;
 const chartWidth = chartRight - chartLeft;
 
 const summaryCards = computed(() => [
-    { label: 'Total Income', value: props.overview.summary.totalIncome, color: 'text-blue-700' },
-    { label: 'Total Expenses', value: props.overview.summary.totalExpenses, color: 'text-red-600' },
-    { label: 'Net Profit', value: props.overview.summary.netProfit, color: 'text-emerald-600' },
-    { label: 'Owner Funding', value: props.overview.summary.ownerFunding, color: 'text-blue-700' },
-    { label: 'Farm Sales', value: props.overview.summary.farmSales, color: 'text-blue-700' },
+    { label: 'Total Income', value: props.overview.summary.totalIncome, color: 'text-blue-700', note: '' },
+    { label: 'Total Expenses', value: props.overview.summary.totalExpenses, color: 'text-red-600', note: '' },
+    {
+        label: 'Running Balance',
+        value: props.overview.summary.runningBalance,
+        color: props.overview.summary.runningBalance < 0 ? 'text-red-600' : 'text-emerald-600',
+        note: `As of ${props.asOf} · Brought forward ${formatMoney(props.overview.summary.broughtForward)}`,
+    },
+    { label: 'Owner Funding', value: props.overview.summary.ownerFunding, color: 'text-blue-700', note: '' },
+    { label: 'Farm Sales', value: props.overview.summary.farmSales, color: 'text-blue-700', note: '' },
 ]);
 
 const expenseMax = computed(() => chartScale(props.overview.expenses.map((item) => item.amount)));
@@ -283,13 +289,14 @@ function transactionTypeClass(type: TransactionRow['type']): string {
                         >
                             <p class="text-base font-bold tabular-nums sm:text-lg" :class="card.color">{{ formatMoney(card.value) }}</p>
                             <p class="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-500">{{ card.label }}</p>
+                            <p v-if="card.note" class="mt-1 text-[10px] leading-tight text-slate-400">{{ card.note }}</p>
                         </article>
                     </div>
                 </section>
 
                 <section class="grid gap-4 lg:grid-cols-2">
                     <article class="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-                        <header class="flex items-center gap-2 bg-blue-700 px-4 py-3 text-sm font-semibold text-white">
+                        <header class="flex items-center gap-2 bg-farm-primary px-4 py-3 text-sm font-semibold text-white">
                             <ChartColumnIncreasing class="h-4 w-4" aria-hidden="true" />
                             Expense Breakdown (Top 5)
                         </header>
@@ -341,7 +348,7 @@ function transactionTypeClass(type: TransactionRow['type']): string {
                     </article>
 
                     <article class="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-                        <header class="flex items-center gap-2 bg-blue-700 px-4 py-3 text-sm font-semibold text-white">
+                        <header class="flex items-center gap-2 bg-farm-primary px-4 py-3 text-sm font-semibold text-white">
                             <ChartColumnIncreasing class="h-4 w-4" aria-hidden="true" />
                             Income Sources (Last 6 Months)
                         </header>
@@ -407,7 +414,7 @@ function transactionTypeClass(type: TransactionRow['type']): string {
 
             <template v-else>
                 <section class="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-                    <header class="bg-blue-700 px-4 py-3 text-sm font-semibold text-white">
+                    <header class="bg-farm-primary px-4 py-3 text-sm font-semibold text-white">
                         Transactions from {{ filters.start_date }} to {{ filters.end_date }}
                     </header>
                     <div
@@ -430,7 +437,7 @@ function transactionTypeClass(type: TransactionRow['type']): string {
                         </div>
                         <button
                             type="button"
-                            class="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-md bg-farm-primary px-4 py-2 text-sm font-medium text-white hover:bg-farm-secondary"
                             @click="applyFilters"
                         >
                             <Search class="h-4 w-4" aria-hidden="true" />
@@ -438,14 +445,14 @@ function transactionTypeClass(type: TransactionRow['type']): string {
                         </button>
                         <button
                             type="button"
-                            class="rounded-md border border-blue-200 bg-white px-3 py-2 text-sm text-blue-700 hover:bg-blue-50"
+                            class="rounded-md border border-farm-primary bg-white px-3 py-2 text-sm text-farm-primary hover:bg-farm-primary hover:text-white"
                             @click="setDatePreset('month')"
                         >
                             Current Month
                         </button>
                         <button
                             type="button"
-                            class="rounded-md border border-blue-200 bg-white px-3 py-2 text-sm text-blue-700 hover:bg-blue-50"
+                            class="rounded-md border border-farm-primary bg-white px-3 py-2 text-sm text-farm-primary hover:bg-farm-primary hover:text-white"
                             @click="setDatePreset('last30')"
                         >
                             Last 30 Days
@@ -453,7 +460,7 @@ function transactionTypeClass(type: TransactionRow['type']): string {
                     </div>
                     <div class="overflow-x-auto px-3 pb-3 sm:px-4 sm:pb-4">
                         <table class="min-w-[900px] divide-y divide-slate-200 text-left text-sm">
-                            <thead class="bg-blue-600 text-xs text-white">
+                            <thead class="bg-farm-primary text-xs text-white">
                                 <tr>
                                     <th class="px-3 py-3 font-semibold">Date</th>
                                     <th class="px-3 py-3 font-semibold">Type</th>
@@ -530,7 +537,7 @@ function transactionTypeClass(type: TransactionRow['type']): string {
             </template>
 
             <section class="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-                <header class="flex items-center gap-2 bg-blue-700 px-4 py-3 text-sm font-semibold text-white">
+                <header class="flex items-center gap-2 bg-farm-primary px-4 py-3 text-sm font-semibold text-white">
                     <FileSpreadsheet class="h-4 w-4" aria-hidden="true" />
                     Export Report
                 </header>

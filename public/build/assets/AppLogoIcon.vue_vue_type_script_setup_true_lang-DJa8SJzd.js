@@ -1,0 +1,1 @@
+import{d as a,o as s,c as r,Q as t}from"./app-D-Nddv8Z.js";const l=a({inheritAttrs:!1,__name:"AppLogoIcon",props:{className:{type:[Boolean,null,String,Object,Array]}},setup(o){return(e,n)=>(s(),r("img",t({src:"/images/muhoko-logo.jpg",alt:"Muhoko Dairy Farm logo",class:["object-contain",o.className]},e.$attrs),null,16))}});export{l as _};

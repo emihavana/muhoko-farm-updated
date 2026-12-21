@@ -21,7 +21,7 @@ export default {
             },
             colors: {
                 farm: {
-                    primary: '#0d6efd',
+                    primary: '#105cc6',
                     dark: '#212529',
                     page: '#f8f9fa',
                     success: '#198754',
@@ -30,6 +30,11 @@ export default {
                     info: '#0dcaf0',
                     secondary: '#6c757d',
                     orange: '#fd7e14',
+                },
+                // Finance page section headers (bg-blue-700) and table header (bg-blue-600)
+                blue: {
+                    600: '#2169cf',
+                    700: '#105cc6',
                 },
                 slate: {
                     50: '#f8f9fa',
@@ -98,8 +103,8 @@ export default {
                 },
                 indigo: {
                     50: '#ffffff',
-                    500: '#0d6efd',
-                    600: '#0d6efd',
+                    500: '#105cc6',
+                    600: '#105cc6',
                     700: '#212529',
                 },
                 sky: {

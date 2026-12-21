@@ -61,6 +61,20 @@ class FinanceController extends Controller
             ->filter(fn (Transaction $transaction) => str_contains(strtolower($transaction->category_name), 'owner funding'))
             ->sum(fn (Transaction $transaction) => (float) $transaction->amount);
 
+        // Running balance uses the same rule as the CSV export:
+        // expenses subtract, everything else adds, over all history.
+        $balanceSql = "COALESCE(SUM(CASE WHEN type = 'Expense' THEN -amount ELSE amount END), 0)";
+
+        $runningBalance = (float) Transaction::query()
+            ->where('date', '<=', $today->toDateString())
+            ->selectRaw("{$balanceSql} as balance")
+            ->value('balance');
+
+        $broughtForward = (float) Transaction::query()
+            ->where('date', '<', $monthStart->toDateString())
+            ->selectRaw("{$balanceSql} as balance")
+            ->value('balance');
+
         $expenseBreakdown = Transaction::query()
             ->where('type', 'Expense')
             ->whereBetween('date', [$monthStart->toDateString(), $today->toDateString()])
@@ -122,7 +136,8 @@ class FinanceController extends Controller
                 'summary' => [
                     'totalIncome' => round($sales + $moneyIn, 2),
                     'totalExpenses' => round($expenses, 2),
-                    'netProfit' => round($sales + $moneyIn - $expenses, 2),
+                    'runningBalance' => round($runningBalance, 2),
+                    'broughtForward' => round($broughtForward, 2),
                     'ownerFunding' => round($ownerFunding, 2),
                     'farmSales' => round($sales, 2),
                 ],

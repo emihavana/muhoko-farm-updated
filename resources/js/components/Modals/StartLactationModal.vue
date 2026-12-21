@@ -51,14 +51,20 @@ function submit(): void {
                     data-autofocus
                     type="date"
                     :max="today"
-                    class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500"
+                    class="w-full rounded-lg border border-slate-400 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 focus:outline-none"
                 />
                 <p v-if="form.errors.start_date" class="mt-1 text-sm text-red-600">{{ form.errors.start_date }}</p>
                 <p v-if="form.errors.lactation" class="mt-1 text-sm text-red-600">{{ form.errors.lactation }}</p>
             </div>
             <div>
                 <label for="lactation-start-notes" class="mb-1 block text-sm font-medium text-slate-700">Notes</label>
-                <textarea id="lactation-start-notes" v-model="form.notes" rows="3" class="w-full rounded-lg border-slate-300 text-sm"></textarea>
+                <textarea
+                    id="lactation-start-notes"
+                    v-model="form.notes"
+                    rows="3"
+                    placeholder="Optional notes..."
+                    class="w-full rounded-lg border border-slate-400 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 focus:outline-none"
+                ></textarea>
                 <p v-if="form.errors.notes" class="mt-1 text-sm text-red-600">{{ form.errors.notes }}</p>
             </div>
         </form>
