@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ChristmasDecor from '@/components/ChristmasDecor.vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -39,6 +40,9 @@ const submit = () => {
     <div
         class="relative flex min-h-screen min-h-dvh overflow-hidden bg-gradient-to-br from-[#1a2980] via-[#1f6fa5] to-[#26d0ce] lg:bg-none lg:bg-white"
     >
+        <!-- Seasonal lights, snow and greeting (shows 1 Dec to 5 Jan only) -->
+        <ChristmasDecor />
+
         <!-- Decorative glows (mobile/tablet only; the desktop brand panel has its own) -->
         <div
             class="pointer-events-none absolute -top-24 -left-24 h-72 w-72 animate-pulse rounded-full bg-white/10 blur-3xl [animation-duration:7s] motion-reduce:animate-none sm:h-96 sm:w-96 lg:hidden"

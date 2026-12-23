@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/app/AppSidebarLayout.vue';
+import ChristmasDecor from '@/components/ChristmasDecor.vue';
 import FlashToast from '@/components/FlashToast.vue';
 import type { BreadcrumbItemType } from '@/types';
 
@@ -16,5 +17,6 @@ withDefaults(defineProps<Props>(), {
     <AppLayout :breadcrumbs="breadcrumbs">
         <slot />
         <FlashToast />
+        <ChristmasDecor />
     </AppLayout>
 </template>
